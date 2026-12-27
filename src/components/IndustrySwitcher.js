@@ -78,9 +78,9 @@ export default function IndustrySwitcher() {
             <h2 className="mt-3 text-3xl sm:text-5xl font-medium tracking-[-0.032em] leading-[1.06] text-ink">
               <span className="block overflow-hidden pb-1">
                 <motion.span
-                  initial={{ y: "105%", opacity: 0 }}
-                  whileInView={{ y: "0%", opacity: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
+                  initial={{ y: 24, opacity: 0 }}
+                  whileInView={{ y: 0, opacity: 1 }}
+                  viewport={{ once: true, amount: "some" }}
                   transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                   className="block"
                 >

@@ -60,13 +60,22 @@ export const products = [
   {
     slug: "shopcast",
     name: "Shopcast",
-    category: "Live Commerce",
-    badge: "Popular",
-    tagline: "Elevated live selling, seamlessly synced.",
+    category: "Jewellery Shops",
+    heroEyebrow: "Our own product · For jewellery shops",
+    badge: "Own product",
+    tagline: "Today's gold rate, ready to share.",
+    cardCta: "Explore Shopcast",
+    heroHeadline: "When the gold rate changes, your poster is already made.",
     summary:
-      "Host refined product showcases with pinned checkout cards and real-time chat — connected directly to live inventory.",
+      "Shopcast turns every gold and silver price change into a branded poster and video for your jewellery shop, ready to share in one tap.",
     description:
-      "Shopcast turns product launches into intimate, shoppable broadcasts without complex production equipment. Shoppers purchase smoothly inside the stream while inventory reserves instantly across your retail locations.",
+      "Shopcast updates gold and silver prices with the market and turns them into posters and videos with your shop's branding. Just tap share.",
+    heroDescription:
+      "Shopcast follows the gold and silver market for you. When the price changes, it creates new posters and videos with the latest rate and your shop's own branding. You just tap share.",
+    primaryCta: { label: "See Shopcast in action", href: "#example" },
+    secondaryCta: { label: "Get it for your shop", href: "#contact" },
+    sectionOrder: "steps-first",
+    hideGenericStats: true,
     theme: {
       tint: "#FCF4F1",
       accent: "#C8624D",
@@ -75,53 +84,69 @@ export const products = [
     },
     icon: "radio",
     metrics: [
-      { value: "4.6×", label: "Conversion lift" },
-      { value: "0.4s", label: "Pin latency" },
-      { value: "Live", label: "Stock reserve" },
+      { value: "Auto", label: "Gold & silver rates" },
+      { value: "Branded", label: "Posters & videos" },
+      { value: "1-tap", label: "Ready to share" },
     ],
+    featuresHeading: "What you get",
     features: [
-      {
-        title: "Seamless Product Pins",
-        desc: "Surface clean product cards during your broadcast so viewers check out without leaving.",
-        icon: "zap",
-      },
-      {
-        title: "Moderated Live Chat",
-        desc: "Field customer questions in real time with calm, organized host controls.",
-        icon: "messageCircle",
-      },
-      {
-        title: "Shoppable Replays",
-        desc: "Archive every session automatically as an evergreen product showcase page.",
-        icon: "play",
-      },
-      {
-        title: "Unified Stock Pool",
-        desc: "Live stream sales deduct immediately from the same catalog as your POS register.",
-        icon: "shield",
-      },
+      { title: "Automatic gold and silver rates", desc: "", icon: "zap" },
+      { title: "Your name and logo on everything", desc: "", icon: "shield" },
+      { title: "Posters", desc: "", icon: "messageCircle" },
+      { title: "Videos", desc: "", icon: "play" },
     ],
+    stepsHeading: "How it works",
     steps: [
-      { num: "01", title: "Curate lineup", desc: "Select featured products directly from your unified catalog." },
-      { num: "02", title: "Broadcast cleanly", desc: "Go live under your own branded link with minimal overlays." },
-      { num: "03", title: "Convert & archive", desc: "Orders flow to fulfillment while replays continue converting." },
+      {
+        num: "01",
+        title: "The market moves.",
+        desc: "Shopcast updates the gold and silver prices automatically.",
+      },
+      {
+        num: "02",
+        title: "Your posters and videos are made.",
+        desc: "Your name, your logo, your style, with the new rate already on them.",
+      },
+      {
+        num: "03",
+        title: "You share in one tap.",
+        desc: "Your customers hear today's rate from you.",
+      },
     ],
-    previewRows: [
-      { label: "Active Viewers", value: "1,248", progress: 84 },
-      { label: "Bag Additions", value: "392", progress: 72 },
-      { label: "Sell-Through", value: "91%", progress: 91 },
+    stepsFootnote: "No checking rates. No designer. No editing.",
+    whatYouGet: [
+      "Automatic gold and silver rates",
+      "Your name and logo on everything",
+      "Posters",
+      "Videos",
     ],
+    example: {
+      eyebrow: "Example",
+      title: "",
+      placeholder: "Real poster and video made with Shopcast",
+    },
+    closing: {
+      primaryCta: { label: "Get it for your shop", href: "#contact" },
+    },
+    previewRows: [],
   },
   {
     slug: "crm",
     name: "CRM",
     category: "Relationships",
     badge: "Flagship",
-    tagline: "Every customer relationship, thoughtfully organized.",
+    tagline: "Every customer, quote and follow-up in one place.",
+    cardCta: "Explore",
+    heroHeadline: "A CRM built around how you work.",
     summary:
-      "A calm, unified profile layer connecting purchase history, live interactions, follow-ups, and clienteling notes.",
-    description:
-      "CRM serves as the core of the Untitled Tech Solution suite. It quietly compiles rich profiles across Shopcast and POS — empowering your team to deliver personal service, track high-value accounts, and build lasting loyalty.",
+      "Your customers, quotes and follow-ups in one place, set up around the steps your team already follows.",
+    description: "",
+    heroDescription:
+      "Your customers, quotes and follow-ups in one place, set up around the steps your team already follows.",
+    primaryCta: { label: "Get a quote", href: "#contact" },
+    secondaryCta: { label: "See a real one", href: "#example" },
+    hideGenericStats: true,
+    hideHeroTagline: true,
     theme: {
       tint: "#F4F3FC",
       accent: "#5B54C7",
@@ -130,42 +155,99 @@ export const products = [
     },
     icon: "users",
     metrics: [
-      { value: "360°", label: "Unified profile" },
-      { value: "+42%", label: "Client retention" },
-      { value: "2 min", label: "Setup time" },
+      { value: "~1 week", label: "Typical setup" },
+      { value: "Custom", label: "Your workflow" },
+      { value: "Free", label: "Launch support" },
     ],
+    problem: {
+      eyebrow: "The problem",
+      heading: "Still running on spreadsheets?",
+      text: "Notes on paper. Five versions of one file. A renewal nobody remembered. We bring it all into one system your whole team can use.",
+    },
+    featuresHeading: "What it can do",
     features: [
       {
-        title: "Unified Customer Timelines",
-        desc: "View in-store receipts, broadcast engagement, and private notes on one structured page.",
+        title: "Customers",
+        desc: "Every detail and past conversation on one page.",
+        icon: "users",
+      },
+      {
+        title: "Follow-ups",
+        desc: "See who to call today, and why.",
+        icon: "bell",
+      },
+      {
+        title: "Quotations",
+        desc: "Create, send and track them.",
+        icon: "fileText",
+      },
+      {
+        title: "Renewals",
+        desc: "Know what's expiring before it does.",
+        icon: "refresh",
+      },
+      {
+        title: "Dashboard",
+        desc: "The numbers you care about, at a glance.",
         icon: "layers",
       },
       {
-        title: "Structured Pipelines",
-        desc: "Manage VIP clienteling, wholesale accounts, and follow-ups across refined stages.",
+        title: "Excel",
+        desc: "Bring in your old sheets and export any time.",
         icon: "kanban",
       },
-      {
-        title: "Intelligent Segments",
-        desc: "Automatically group loyal customers, seasonal buyers, and lapsed contacts for outreach.",
-        icon: "heart",
-      },
-      {
-        title: "Subtle Automations",
-        desc: "Trigger timely thank-you notes, care guides, and restock reminders automatically.",
-        icon: "sparkles",
-      },
     ],
+    madeYours: {
+      eyebrow: "Made yours",
+      heading: "Your brand. Your modules. Your workflow. Your rules.",
+      text: "Choose only what you need. We add your logo, name things the way your team does, and decide with you who can see what.",
+    },
+    example: {
+      eyebrow: "Real example",
+      title: "BeSafe Insurance & PUC",
+      text: "Customers, vehicles, insurance, PUC renewals and follow-ups, all in one system we built for them.",
+      placeholder: "Screenshot with customer details blurred",
+    },
+    stepsHeading: "How it works",
     steps: [
-      { num: "01", title: "Consolidate records", desc: "Import existing contacts or let POS build profiles organically." },
-      { num: "02", title: "Capture context", desc: "Track preferences, sizing, and touchpoints with minimal clicks." },
-      { num: "03", title: "Deepen loyalty", desc: "Follow up thoughtfully and measure long-term repeat value." },
+      { num: "01", title: "We listen.", desc: "You show us how you work today." },
+      { num: "02", title: "We design.", desc: "You see the screens before we build." },
+      { num: "03", title: "We build.", desc: "You try it and tell us what to change." },
+      { num: "04", title: "We launch.", desc: "We move your data in and train your team." },
     ],
-    previewRows: [
-      { label: "VIP Retention", value: "88.4%", progress: 88 },
-      { label: "Active Accounts", value: "146", progress: 76 },
-      { label: "Pipeline Value", value: "$42,800", progress: 81 },
+    faqs: [
+      {
+        q: "How much does a CRM cost?",
+        a: "It depends on what you need it to do. Tell us how you work today and we'll send you a quote.",
+        cta: { label: "Get a quote", href: "#contact" },
+      },
+      {
+        q: "How long does it take?",
+        a: "Most CRMs are ready in about a week. If yours needs more, we tell you before we start.",
+      },
+      {
+        q: "Can you move our old data in?",
+        a: "Yes. Send us your Excel sheets and we bring your customers and records into the new system.",
+      },
+      {
+        q: "Will you train our team?",
+        a: "Yes. We show your team how to use it before you go live.",
+      },
+      {
+        q: "What happens after launch?",
+        a: "Support is free. If something isn't working or you have a question, call or message us.",
+      },
     ],
+    closing: {
+      heading: "Tell us how you track customers today.",
+      text: "We'll show you what it could look like in one system.",
+      primaryCta: { label: "Get a quote", href: "#contact" },
+      whatsappCta: {
+        label: "WhatsApp 7012468006",
+        href: "https://wa.me/917012468006",
+      },
+    },
+    previewRows: [],
   },
   {
     slug: "pos",

@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { Instagram, Mail, Phone } from "lucide-react";
 import Logo from "./Logo";
 import { siteConfig } from "@/data/site";
 import { products } from "@/data/products";
 
 export default function Footer() {
-  const footerRef = useRef(null);
   const [clock, setClock] = useState("");
-  const { scrollYProgress } = useScroll({
-    target: footerRef,
-    offset: ["start end", "end end"],
-  });
-  const watermarkX = useTransform(scrollYProgress, [0, 1], [-80, 30]);
 
   useEffect(() => {
     const update = () => {
@@ -35,7 +29,6 @@ export default function Footer() {
 
   return (
     <footer
-      ref={footerRef}
       data-nav-theme="dark"
       className="relative w-full bg-[#0E0E15] text-white border-t border-white/[0.08] overflow-hidden"
     >
@@ -138,15 +131,56 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom signature watermark with scroll-linked glide */}
-        <div className="pt-8 sm:pt-10 pb-6 sm:pb-8 overflow-hidden">
-          <motion.p
-            style={{ x: watermarkX }}
-            className="font-editorial italic text-[2.2rem] sm:text-[6.2rem] lg:text-[7.8rem] leading-[0.88] tracking-[-0.02em] text-white/[0.065] select-none whitespace-nowrap max-sm:!transform-none"
+        {/* Bottom signature watermark — centered with reliable staggered letterwise reveal & hover wave */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: "some" }}
+          variants={{
+            hidden: {},
+            visible: {
+              transition: {
+                staggerChildren: 0.038,
+              },
+            },
+          }}
+          className="pt-8 sm:pt-12 pb-6 sm:pb-9 flex justify-center overflow-hidden"
+        >
+          <p
+            aria-label={siteConfig.name}
+            className="font-editorial italic text-center text-[2.15rem] sm:text-[4.6rem] lg:text-[6.4rem] xl:text-[7.5rem] leading-[1] tracking-[-0.02em] text-white/[0.16] select-none flex flex-wrap justify-center gap-x-[0.28em]"
           >
-            {siteConfig.name}
-          </motion.p>
-        </div>
+            {siteConfig.name.split(" ").map((word, wIdx) => (
+              <span key={wIdx} className="inline-flex py-3 -my-2">
+                {word.split("").map((char, cIdx) => (
+                  <motion.span
+                    key={`${wIdx}-${cIdx}`}
+                    aria-hidden="true"
+                    variants={{
+                      hidden: { y: 42, opacity: 0 },
+                      visible: {
+                        y: 0,
+                        opacity: 1,
+                        transition: {
+                          duration: 0.58,
+                          ease: [0.16, 1, 0.3, 1],
+                        },
+                      },
+                    }}
+                    whileHover={{
+                      y: -10,
+                      color: "rgba(255, 255, 255, 0.72)",
+                      transition: { type: "spring", stiffness: 420, damping: 18 },
+                    }}
+                    className="inline-block cursor-default will-change-transform"
+                  >
+                    {char}
+                  </motion.span>
+                ))}
+              </span>
+            ))}
+          </p>
+        </motion.div>
 
         <div className="pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] text-white/50">
           <p>

@@ -229,9 +229,11 @@ export default function ProductCarousel() {
                       >
                         {product.tagline}
                       </p>
-                      <p className="mt-4 text-[15.5px] leading-[1.68] text-ink-secondary max-w-xl">
-                        {product.description}
-                      </p>
+                      {product.description && (
+                        <p className="mt-4 text-[15.5px] leading-[1.68] text-ink-secondary max-w-xl">
+                          {product.description}
+                        </p>
+                      )}
                     </motion.div>
 
                     <motion.div
@@ -281,7 +283,7 @@ export default function ProductCarousel() {
                             href={`/products/${product.slug}`}
                             className="btn-sheen group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13.5px] font-medium text-white transition-colors hover:bg-ink/88"
                           >
-                            <span>Explore {product.name}</span>
+                            <span>{product.cardCta || `Explore ${product.name}`}</span>
                             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                           </Link>
                         </MagneticButton>
@@ -373,9 +375,11 @@ export default function ProductCarousel() {
               >
                 {activeProduct.tagline}
               </p>
-              <p className="mt-3.5 text-[14.5px] leading-[1.62] text-ink-secondary">
-                {activeProduct.description}
-              </p>
+              {activeProduct.description && (
+                <p className="mt-3.5 text-[14.5px] leading-[1.62] text-ink-secondary">
+                  {activeProduct.description}
+                </p>
+              )}
               <div className="mt-5 pt-4 border-t border-white/50 grid grid-cols-3 gap-3">
                 {activeProduct.metrics.map((m) => (
                   <div key={m.label}>
@@ -406,7 +410,7 @@ export default function ProductCarousel() {
                   href={`/products/${activeProduct.slug}`}
                   className="flex-1 min-w-[120px] inline-flex items-center justify-between rounded-full bg-ink px-4 py-2.5 text-[13px] font-medium text-white"
                 >
-                  <span>Explore</span>
+                  <span>{activeProduct.cardCta || "Explore"}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
@@ -462,9 +466,11 @@ export default function ProductCarousel() {
                 >
                   {previewProduct.tagline}
                 </p>
-                <p className="mt-4 text-[14.5px] leading-[1.65] text-ink-secondary">
-                  {previewProduct.description}
-                </p>
+                {previewProduct.description && (
+                  <p className="mt-4 text-[14.5px] leading-[1.65] text-ink-secondary">
+                    {previewProduct.description}
+                  </p>
+                )}
 
                 <div className="mt-7 grid grid-cols-3 gap-4 py-5 border-y border-ink/[0.08]">
                   {previewProduct.metrics.map((m) => (
@@ -491,9 +497,11 @@ export default function ProductCarousel() {
                       <p className="text-[14px] font-semibold text-ink">
                         {feat.title}
                       </p>
-                      <p className="mt-1 text-[13px] leading-[1.55] text-ink-secondary">
-                        {feat.desc}
-                      </p>
+                      {feat.desc && (
+                        <p className="mt-1 text-[13px] leading-[1.55] text-ink-secondary">
+                          {feat.desc}
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>

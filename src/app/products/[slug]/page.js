@@ -21,6 +21,15 @@ export async function generateMetadata({ params }) {
   return {
     title: `${product.name} — ${siteConfig.name}`,
     description: product.summary,
+    openGraph: {
+      title: `${product.name} — ${siteConfig.name}`,
+      description: product.summary,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} — ${siteConfig.name}`,
+      description: product.summary,
+    },
   };
 }
 

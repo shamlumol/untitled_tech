@@ -2,22 +2,39 @@
 
 import { useEffect, useRef } from "react";
 
-// Signature brand cursor: bold glowing U monogram inside a tilted GPU Saturn-ring orbit
-// with a bright orbiting satellite dot that tilts upright into a focus reticle on hover.
+// Small sleek custom arrow (1:1 tip lock) + subtle shooting star following behind.
+// Over clickable targets, morphs smoothly into a crisp mini glass ↗ action pointer.
 export default function CustomCursor() {
-  const coreRef = useRef(null);
-  const orbitWrapRef = useRef(null);
-  const orbitRef = useRef(null);
-  const ticksRef = useRef(null);
-  const satRef = useRef(null);
+  const arrowRef = useRef(null);
+  const arrowPathRef = useRef(null);
+  const arrowInnerRef = useRef(null);
+  const badgeRef = useRef(null);
+  const badgeIconRef = useRef(null);
+  const starWrapRef = useRef(null);
+  const starHeadRef = useRef(null);
+  const starTailRef = useRef(null);
 
   useEffect(() => {
-    const core = coreRef.current;
-    const orbitWrap = orbitWrapRef.current;
-    const orbit = orbitRef.current;
-    const ticks = ticksRef.current;
-    const sat = satRef.current;
-    if (!core || !orbitWrap || !orbit || !ticks || !sat) return;
+    const arrow = arrowRef.current;
+    const arrowPath = arrowPathRef.current;
+    const arrowInner = arrowInnerRef.current;
+    const badge = badgeRef.current;
+    const badgeIcon = badgeIconRef.current;
+    const starWrap = starWrapRef.current;
+    const starHead = starHeadRef.current;
+    const starTail = starTailRef.current;
+    if (
+      !arrow ||
+      !arrowPath ||
+      !arrowInner ||
+      !badge ||
+      !badgeIcon ||
+      !starWrap ||
+      !starHead ||
+      !starTail
+    ) {
+      return;
+    }
 
     if (window.matchMedia && !window.matchMedia("(pointer: fine)").matches) {
       return;
@@ -37,67 +54,96 @@ export default function CustomCursor() {
     let onText = false;
     let pressed = false;
     let isDark = document.documentElement.classList.contains("dark");
+
     let tx = -100;
     let ty = -100;
-    let cx = -100;
-    let cy = -100;
+    let sx = -100;
+    let sy = -100;
+    let tailAngle = -140;
+    let tailLen = 36;
 
     function updateAppearance() {
       const show = visible && !onText;
-      core.style.opacity = show ? "1" : "0";
-      orbitWrap.style.opacity = show ? "1" : "0";
 
-      orbit.style.borderColor = isDark
-        ? hovering
-          ? "rgba(255, 255, 255, 0.98)"
-          : "rgba(255, 255, 255, 0.82)"
-        : hovering
-        ? "rgba(72, 66, 168, 0.98)"
-        : "rgba(45, 40, 120, 0.8)";
+      arrow.style.opacity = show && !hovering ? "1" : "0";
+      badge.style.opacity = show && hovering ? "1" : "0";
+      starWrap.style.opacity = show && !hovering ? "1" : "0";
 
-      orbit.style.boxShadow = isDark
-        ? hovering
-          ? "0 0 18px rgba(255, 255, 255, 0.42), inset 0 0 8px rgba(255, 255, 255, 0.16)"
-          : "0 0 12px rgba(255, 255, 255, 0.28)"
-        : hovering
-        ? "0 0 14px rgba(91, 84, 199, 0.32)"
-        : "0 0 8px rgba(91, 84, 199, 0.16)";
+      if (isDark) {
+        arrowPath.setAttribute("fill", "#FFFFFF");
+        arrowPath.setAttribute("stroke", "rgba(11, 11, 17, 0.72)");
+        arrowInner.setAttribute("fill", "#D6D9F5");
+        arrow.style.filter = "drop-shadow(0 1px 4px rgba(0,0,0,0.65))";
 
-      core.style.color = isDark ? "#FFFFFF" : "#2D277A";
-      core.style.textShadow = isDark
-        ? "0 0 12px rgba(255, 255, 255, 0.95), 0 0 22px rgba(210, 224, 255, 0.55)"
-        : "0 0 10px rgba(91, 84, 199, 0.4)";
+        badge.style.backgroundColor = "rgba(255, 255, 255, 0.94)";
+        badge.style.borderColor = "rgba(255, 255, 255, 1)";
+        badge.style.color = "#0B0B11";
+        badge.style.boxShadow =
+          "0 6px 20px rgba(0, 0, 0, 0.42), 0 0 14px rgba(255, 255, 255, 0.28)";
 
-      sat.style.backgroundColor = isDark ? "#FFFFFF" : "#5B54C7";
-      sat.style.boxShadow = isDark
-        ? "0 0 12px rgba(255, 255, 255, 1)"
-        : "0 0 9px rgba(91, 84, 199, 0.9)";
+        starHead.style.backgroundColor = "#FFFFFF";
+        starHead.style.boxShadow =
+          "0 0 8px rgba(255,255,255,0.95), 0 0 18px rgba(210,224,255,0.55)";
+        starTail.style.background =
+          "linear-gradient(90deg, rgba(255,255,255,0.95) 0%, rgba(220,232,255,0.42) 34%, rgba(255,255,255,0) 100%)";
+      } else {
+        arrowPath.setAttribute("fill", "#181628");
+        arrowPath.setAttribute("stroke", "rgba(255, 255, 255, 0.92)");
+        arrowInner.setAttribute("fill", "#5B54C7");
+        arrow.style.filter = "drop-shadow(0 2px 4px rgba(17,17,24,0.22))";
+
+        badge.style.backgroundColor = "rgba(17, 17, 24, 0.92)";
+        badge.style.borderColor = "rgba(255, 255, 255, 0.28)";
+        badge.style.color = "#FFFFFF";
+        badge.style.boxShadow = "0 6px 18px rgba(17, 17, 24, 0.26)";
+
+        starHead.style.backgroundColor = "#5B54C7";
+        starHead.style.boxShadow =
+          "0 0 7px rgba(91,84,199,0.8), 0 0 14px rgba(142,134,255,0.45)";
+        starTail.style.background =
+          "linear-gradient(90deg, rgba(91,84,199,0.82) 0%, rgba(142,134,255,0.34) 38%, rgba(91,84,199,0) 100%)";
+      }
 
       const pressScale = pressed ? 0.82 : 1;
-      if (hovering) {
-        orbit.style.transform = `translate(-50%, -50%) rotate(0deg) scaleY(1) scale(${
-          1.14 * pressScale
-        })`;
-        core.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${
-          1.22 * pressScale
-        })`;
-        ticks.style.opacity = "1";
-      } else {
-        orbit.style.transform = `translate(-50%, -50%) rotate(-28deg) scaleY(0.68) scale(${pressScale})`;
-        core.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${pressScale})`;
-        ticks.style.opacity = "0";
-      }
+      arrow.style.transform = `translate3d(${tx - 2}px, ${ty - 2}px, 0) scale(${
+        hovering ? 0.5 : pressScale
+      })`;
+      badge.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%) scale(${
+        hovering ? pressScale : 0.45
+      })`;
+      badgeIcon.style.transform = pressed
+        ? "translate(1.5px, -1.5px)"
+        : "translate(0, 0)";
     }
 
     function tick() {
       rafId = null;
-      const dx = tx - cx;
-      const dy = ty - cy;
-      cx += dx * 0.28;
-      cy += dy * 0.28;
-      orbitWrap.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      const targetX = tx + 14;
+      const targetY = ty + 14;
+      const dx = targetX - sx;
+      const dy = targetY - sy;
+      const dist = Math.hypot(dx, dy);
 
-      if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
+      sx += dx * 0.16;
+      sy += dy * 0.16;
+
+      if (dist > 1.2) {
+        const targetAngle = (Math.atan2(-dy, -dx) * 180) / Math.PI;
+        let diff = targetAngle - tailAngle;
+        while (diff > 180) diff -= 360;
+        while (diff < -180) diff += 360;
+        tailAngle += diff * 0.25;
+        tailLen = Math.min(82, 34 + dist * 0.85);
+      } else {
+        tailLen += (34 - tailLen) * 0.14;
+      }
+
+      starWrap.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+      starTail.style.transform = `translateY(-50%) rotate(${tailAngle}deg) scaleX(${(
+        tailLen / 56
+      ).toFixed(2)})`;
+
+      if (dist > 0.35 || Math.abs(tailLen - 34) > 0.5) {
         rafId = requestAnimationFrame(tick);
       }
     }
@@ -111,13 +157,15 @@ export default function CustomCursor() {
       ty = e.clientY;
       if (!visible) {
         visible = true;
-        cx = tx;
-        cy = ty;
-        orbitWrap.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+        sx = tx + 14;
+        sy = ty + 14;
+        starWrap.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
       }
       const tag = e.target?.tagName;
       onText = tag === "INPUT" || tag === "TEXTAREA";
-      hovering = Boolean(e.target?.closest("a, button, [role='button']"));
+      hovering = Boolean(
+        e.target?.closest("a, button, [role='button'], summary, select")
+      );
       updateAppearance();
       schedule();
     }
@@ -165,49 +213,83 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* Exact 1:1 glowing U monogram — replaces OS arrow */}
+      {/* Trailing GPU-composited shooting star smoothly following the arrow */}
       <div
-        ref={coreRef}
+        ref={starWrapRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[96] hidden md:flex items-center justify-center font-bold text-[26px] leading-none tracking-tight select-none opacity-0 transition-opacity duration-100 will-change-transform"
-        style={{ transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%)" }}
-      >
-        U
-      </div>
-
-      {/* Compact Saturn-ring orbit smaller than the U, following smoothly behind */}
-      <div
-        ref={orbitWrapRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[95] hidden md:block opacity-0 transition-opacity duration-150 will-change-transform"
+        className="pointer-events-none fixed top-0 left-0 z-[94] hidden md:block opacity-0 transition-opacity duration-150 will-change-transform"
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       >
-        <div
-          ref={orbitRef}
-          className="absolute left-0 top-0 h-[52px] w-[52px] rounded-full border-[1.5px] transition-[transform,border-color,box-shadow] duration-250 ease-out will-change-transform"
-          style={{
-            transform: "translate(-50%, -50%) rotate(-28deg) scaleY(0.68)",
-          }}
+        <span
+          ref={starTailRef}
+          className="absolute left-0 top-0 h-[2px] w-[56px] origin-left rounded-full will-change-transform"
+          style={{ transform: "translateY(-50%) rotate(-140deg)" }}
+        />
+        <span
+          ref={starHeadRef}
+          className="absolute left-0 top-0 h-[6px] w-[6px] rounded-full will-change-transform"
+          style={{ transform: "translate(-50%, -50%)" }}
         >
-          {/* Prominent bigger orbiting dot riding completely outside the U */}
-          <span className="absolute inset-0 animate-cursor-orbit">
-            <span
-              ref={satRef}
-              className="absolute -top-[4px] left-1/2 -translate-x-1/2 h-[8px] w-[8px] rounded-full"
-            />
-          </span>
-        </div>
+          <span className="pointer-events-none absolute top-1/2 left-1/2 h-px w-[14px] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-transparent via-current to-transparent text-[#5B54C7]/75 dark:text-white/90" />
+          <span className="pointer-events-none absolute top-1/2 left-1/2 h-[14px] w-px -translate-x-1/2 -translate-y-1/2 bg-gradient-to-b from-transparent via-current to-transparent text-[#5B54C7]/75 dark:text-white/90" />
+        </span>
+      </div>
 
-        {/* Crisp cardinal precision ticks on link/button hover */}
-        <div
-          ref={ticksRef}
-          className="pointer-events-none absolute left-0 top-0 h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 opacity-0 transition-opacity duration-200"
+      {/* Crisp mini ↗ action pointer replacing the browser hand on clickable targets */}
+      <div
+        ref={badgeRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-[96] hidden md:flex h-[28px] w-[28px] items-center justify-center rounded-full border opacity-0 transition-opacity duration-150 will-change-transform"
+        style={{ transform: "translate3d(-100px, -100px, 0) translate(-50%, -50%) scale(0.45)" }}
+      >
+        <svg
+          ref={badgeIconRef}
+          width="13"
+          height="13"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+          className="transition-transform duration-150"
         >
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 h-2 w-[1.5px] rounded-full bg-current text-ink/80" />
-          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 h-2 w-[1.5px] rounded-full bg-current text-ink/80" />
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-[1.5px] w-2 rounded-full bg-current text-ink/80" />
-          <span className="absolute right-0 top-1/2 -translate-y-1/2 h-[1.5px] w-2 rounded-full bg-current text-ink/80" />
-        </div>
+          <path
+            d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      {/* Small faceted geometric arrow pointer for normal areas (1:1 tip lock) */}
+      <div
+        ref={arrowRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-[96] hidden md:block origin-[2px_2px] opacity-0 transition-opacity duration-100 will-change-transform"
+        style={{ transform: "translate3d(-100px, -100px, 0)" }}
+      >
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            ref={arrowPathRef}
+            d="M3.5 2.8L20.6 10.6C21.6 11.05 21.5 12.5 20.45 12.8L13.3 14.85L10.2 21.45C9.75 22.42 8.32 22.25 8.1 21.2L3.5 2.8Z"
+            fill="#FFFFFF"
+            stroke="rgba(11, 11, 17, 0.72)"
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+          <path
+            ref={arrowInnerRef}
+            d="M6.4 6.2L12.6 13.4L10.05 18.85L6.4 6.2Z"
+            fill="#D6D9F5"
+            opacity="0.7"
+          />
+        </svg>
       </div>
     </>
   );

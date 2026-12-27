@@ -18,6 +18,7 @@ export default function ContactSection({ defaultProduct = "crm" }) {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const messageRef = useRef(null);
 
@@ -55,9 +56,25 @@ export default function ContactSection({ defaultProduct = "crm" }) {
 
   function handleSubmit(e) {
     e.preventDefault();
+    const chosen = products.find((p) => p.slug === form.product);
+    const productLabel = chosen ? chosen.name : form.product;
+    const text = [
+      `Hi Untitled Tech Solutions,`,
+      ``,
+      `Name: ${form.name}`,
+      `Email: ${form.email}`,
+      `Interested in: ${productLabel}`,
+      ``,
+      `Message:`,
+      form.message,
+    ].join("\n");
+
+    const url = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(text)}`;
+    setWhatsappUrl(url);
     setSubmitted(true);
     triggerConfetti();
-    showToast("Inquiry sent — we'll reply soon");
+    window.open(url, "_blank", "noopener,noreferrer");
+    showToast("Opening WhatsApp with your inquiry");
   }
 
   async function copyEmail() {
@@ -226,24 +243,36 @@ export default function ContactSection({ defaultProduct = "crm" }) {
                       <span className="font-medium text-ink capitalize">
                         {form.product}
                       </span>{" "}
-                      is in. We&apos;ll reply to{" "}
-                      <span className="font-medium text-ink">{form.email}</span>.
+                      is ready to send on WhatsApp. If WhatsApp didn&apos;t open
+                      automatically, tap below.
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setForm({
-                          name: "",
-                          email: "",
-                          product: defaultProduct,
-                          message: "",
-                        });
-                      }}
-                      className="text-[13.5px] font-medium text-ink underline underline-offset-4 hover:text-ink-secondary"
-                    >
-                      Send another message
-                    </button>
+                    <div className="flex flex-wrap items-center gap-4 pt-1">
+                      <a
+                        href={whatsappUrl || siteConfig.whatsapp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-sheen inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13.5px] font-medium text-white hover:bg-ink/88"
+                      >
+                        <span>Open message</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubmitted(false);
+                          setWhatsappUrl("");
+                          setForm({
+                            name: "",
+                            email: "",
+                            product: defaultProduct,
+                            message: "",
+                          });
+                        }}
+                        className="text-[13.5px] font-medium text-ink underline underline-offset-4 hover:text-ink-secondary"
+                      >
+                        Send another message
+                      </button>
+                    </div>
                   </motion.div>
                 ) : (
                   <motion.form
@@ -266,7 +295,7 @@ export default function ContactSection({ defaultProduct = "crm" }) {
                           required
                           value={form.name}
                           onChange={handleChange}
-                          placeholder="Alex Rivera"
+                          placeholder="Your name"
                           className="input-line mt-1"
                         />
                       </label>
@@ -281,7 +310,7 @@ export default function ContactSection({ defaultProduct = "crm" }) {
                           required
                           value={form.email}
                           onChange={handleChange}
-                          placeholder="alex@company.com"
+                          placeholder="Your email"
                           className="input-line mt-1"
                         />
                       </label>

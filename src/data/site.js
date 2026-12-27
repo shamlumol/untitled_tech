@@ -6,6 +6,8 @@ export const siteConfig = {
   email: "untitledstacktech@gmail.com",
   phone: "+91 7012468006",
   phoneHref: "tel:+917012468006",
+  whatsapp: "https://wa.me/917012468006",
+  whatsappNumber: "917012468006",
   location: "Kerala, Malappuram, India",
   instagram: "https://www.instagram.com/untitledtech_",
   instagramHandle: "@untitledtech_",
