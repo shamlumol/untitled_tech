@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
-// Photorealistic monochrome starfield with cursor parallax, silver constellation lines,
-// tapering white cursor micro-trail & realistic shooting stars (zero color, 60fps!)
+// High-FPS monochrome starfield with cached glow sprites, zero per-frame layout reads,
+// squared-distance constellation lines, and visibility pausing for silky scrolling.
 export default function NightStarfield({ density = 120, meteorFrequency = "ambient" }) {
   const canvasRef = useRef(null);
 
@@ -17,18 +17,40 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
       return;
     }
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
-    let rafId;
+    let rafId = null;
     let w = 0;
     let h = 0;
+    let rect = { left: 0, top: 0, right: 0, bottom: 0 };
     let inView = false;
+    let pageVisible = !document.hidden;
+    const isSky = meteorFrequency === "sky";
     const pointer = { x: -999, y: -999, nx: 0, ny: 0, tnx: 0, tny: 0, active: false };
 
+    // Pre-render soft radial glow sprite once (eliminates ~1,000+ gradient allocations/sec)
+    const starSprite = document.createElement("canvas");
+    starSprite.width = 64;
+    starSprite.height = 64;
+    const sCtx = starSprite.getContext("2d");
+    if (sCtx) {
+      const g = sCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      g.addColorStop(0.18, "rgba(245, 248, 255, 0.52)");
+      g.addColorStop(0.45, "rgba(235, 240, 255, 0.14)");
+      g.addColorStop(1, "rgba(255, 255, 255, 0)");
+      sCtx.fillStyle = g;
+      sCtx.fillRect(0, 0, 64, 64);
+    }
+
+    function updateRect() {
+      rect = canvas.getBoundingClientRect();
+    }
+
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = meteorFrequency === "sky" ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
+      updateRect();
+      const dpr = isSky ? 1 : Math.min(window.devicePixelRatio || 1, 1.25);
       w = Math.max(1, rect.width);
       h = Math.max(1, rect.height);
       canvas.width = Math.floor(w * dpr);
@@ -39,9 +61,12 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    window.addEventListener("resize", updateRect, { passive: true });
+    if (!isSky) {
+      window.addEventListener("scroll", updateRect, { passive: true });
+    }
 
     function onMove(e) {
-      const rect = canvas.getBoundingClientRect();
       const inside =
         e.clientX >= rect.left &&
         e.clientX <= rect.right &&
@@ -73,18 +98,20 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
 
-    // Realistic magnitude distribution in pure white / cool silver / warm ivory
-    const stars = Array.from({ length: density }).map(() => {
+    // Trim star count automatically on mobile for buttery 60fps scrolling
+    const effectiveDensity = window.innerWidth < 768 ? Math.min(density, 75) : density;
+
+    const stars = Array.from({ length: effectiveDensity }).map(() => {
       const roll = Math.random();
       const bright = roll > 0.9;
       const med = roll > 0.68;
       const depth = bright ? 1.0 : med ? 0.62 : 0.3;
-      const temp =
+      const color =
         roll > 0.72
-          ? "240, 244, 255"
+          ? "rgb(240, 244, 255)"
           : roll < 0.22
-          ? "255, 250, 240"
-          : "255, 255, 255";
+          ? "rgb(255, 250, 240)"
+          : "rgb(255, 255, 255)";
 
       return {
         x: Math.random(),
@@ -103,13 +130,11 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
         speed: 0.4 + Math.random() * 1.4,
         phase: Math.random() * Math.PI * 2,
         phase2: Math.random() * Math.PI * 2,
-        color: temp,
+        color,
         bright,
       };
     });
 
-    // Delicate, realistic pure-white shooting stars
-    const isSky = meteorFrequency === "sky";
     const maxMeteors = isSky ? 3 : 1;
     const meteors = [];
     let nextMeteor = isSky ? 42 : 180;
@@ -132,14 +157,36 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
     }
 
     let t = 0;
+    const linkRadius = 112;
+    const linkRadiusSq = linkRadius * linkRadius;
+
+    function startLoop() {
+      if (inView && pageVisible && rafId === null) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function onVisibility() {
+      pageVisible = !document.hidden;
+      if (pageVisible) {
+        startLoop();
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries[0]?.isIntersecting ?? false;
-        if (visible && !inView) {
-          inView = true;
-          frame();
-        } else {
-          inView = visible;
+        inView = visible;
+        if (visible) {
+          updateRect();
+          startLoop();
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
         }
       },
       { threshold: 0 }
@@ -147,55 +194,60 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
     io.observe(canvas);
 
     function frame() {
-      if (!inView) return;
+      rafId = null;
+      if (!inView || !pageVisible) return;
+
       t += 0.016;
       pointer.nx += (pointer.tnx - pointer.nx) * 0.05;
       pointer.ny += (pointer.tny - pointer.ny) * 0.05;
       ctx.clearRect(0, 0, w, h);
 
-      const linkRadius = 115;
-
-      for (const s of stars) {
-        // Subtle depth-of-field parallax following cursor
-        const px = s.x * w - pointer.nx * 26 * s.depth;
-        const py = s.y * h - pointer.ny * 18 * s.depth;
-
-        const twinkle =
-          0.62 +
-          0.25 * Math.sin(t * s.speed + s.phase) +
-          0.13 * Math.sin(t * s.speed * 2.7 + s.phase2);
-        const alpha = Math.max(0.05, Math.min(1, s.base * twinkle));
-
-        // Delicate silver constellation line linking near stars to cursor
-        if (pointer.active && s.depth >= 0.55) {
-          const dist = Math.hypot(px - pointer.x, py - pointer.y);
-          if (dist < linkRadius) {
-            const lineAlpha = (1 - dist / linkRadius) * 0.24;
-            ctx.strokeStyle = `rgba(255, 255, 255, ${lineAlpha})`;
-            ctx.lineWidth = 0.65;
+      // Draw constellation links in a clean batch
+      if (pointer.active) {
+        ctx.lineWidth = 0.65;
+        for (const s of stars) {
+          if (s.depth < 0.55) continue;
+          const px = s.x * w - pointer.nx * 24 * s.depth;
+          const py = s.y * h - pointer.ny * 16 * s.depth;
+          const dx = px - pointer.x;
+          const dy = py - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < linkRadiusSq) {
+            const dist = Math.sqrt(distSq);
+            ctx.globalAlpha = (1 - dist / linkRadius) * 0.24;
+            ctx.strokeStyle = "#FFFFFF";
             ctx.beginPath();
             ctx.moveTo(px, py);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.stroke();
           }
         }
+      }
+
+      // Draw stars using pre-rendered glow sprite for bright stars
+      for (const s of stars) {
+        const px = s.x * w - pointer.nx * 24 * s.depth;
+        const py = s.y * h - pointer.ny * 16 * s.depth;
+        const twinkle =
+          0.62 +
+          0.25 * Math.sin(t * s.speed + s.phase) +
+          0.13 * Math.sin(t * s.speed * 2.7 + s.phase2);
+        const alpha = Math.max(0.05, Math.min(1, s.base * twinkle));
 
         if (s.bright) {
-          const halo = ctx.createRadialGradient(px, py, 0, px, py, s.r * 5.2);
-          halo.addColorStop(0, `rgba(${s.color}, ${alpha * 0.55})`);
-          halo.addColorStop(0.35, `rgba(${s.color}, ${alpha * 0.14})`);
-          halo.addColorStop(1, `rgba(${s.color}, 0)`);
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(px, py, s.r * 5.2, 0, Math.PI * 2);
-          ctx.fill();
+          const size = s.r * 10.4;
+          ctx.globalAlpha = alpha * 0.62;
+          ctx.drawImage(starSprite, px - size * 0.5, py - size * 0.5, size, size);
         }
 
-        ctx.fillStyle = `rgba(${s.color}, ${alpha})`;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.color;
         ctx.beginPath();
         ctx.arc(px, py, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      ctx.globalAlpha = 1;
 
       // Pure-white realistic shooting stars
       nextMeteor -= 1;
@@ -211,6 +263,11 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
         m.x += m.vx;
         m.y += m.vy;
         m.life -= m.decay;
+
+        if (m.life <= 0) {
+          meteors.splice(i, 1);
+          continue;
+        }
 
         const norm = Math.hypot(m.vx, m.vy);
         const tx = m.x - (m.vx / norm) * m.len;
@@ -229,33 +286,27 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
         ctx.lineTo(tx, ty);
         ctx.stroke();
 
-        // Crisp glowing meteor head
-        const headGlow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 5.5);
-        headGlow.addColorStop(0, `rgba(255, 255, 255, ${m.life * 0.95})`);
-        headGlow.addColorStop(0.4, `rgba(240, 244, 255, ${m.life * 0.35})`);
-        headGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
-        ctx.fillStyle = headGlow;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (m.life <= 0) {
-          meteors.splice(i, 1);
-        }
+        // Reuse cached glow sprite for meteor head
+        ctx.globalAlpha = m.life * 0.95;
+        ctx.drawImage(starSprite, m.x - 9, m.y - 9, 18, 18);
+        ctx.globalAlpha = 1;
       }
 
       rafId = requestAnimationFrame(frame);
     }
 
-    frame();
+    startLoop();
 
     return () => {
       inView = false;
-      cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
+      window.removeEventListener("resize", updateRect);
+      window.removeEventListener("scroll", updateRect);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [density, meteorFrequency]);
 
@@ -263,7 +314,7 @@ export default function NightStarfield({ density = 120, meteorFrequency = "ambie
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
     />
   );
 }

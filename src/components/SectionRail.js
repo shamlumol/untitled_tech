@@ -22,26 +22,41 @@ export default function SectionRail() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY < 260) {
-        setActive("top");
-        return;
-      }
-      const mid = window.innerHeight * 0.45;
-      for (const s of [...SECTIONS].reverse()) {
-        if (s.id === "top") continue;
-        const el = document.getElementById(s.id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= mid) {
-            setActive(s.id);
-            return;
+    const targets = [...SECTIONS]
+      .reverse()
+      .filter((s) => s.id !== "top")
+      .map((s) => ({ id: s.id, el: document.getElementById(s.id) }))
+      .filter((item) => item.el);
+
+    let rafPending = false;
+    let lastActive = "top";
+
+    const compute = () => {
+      rafPending = false;
+      let next = "top";
+      if (window.scrollY >= 260) {
+        const mid = window.innerHeight * 0.45;
+        for (const item of targets) {
+          if (item.el.getBoundingClientRect().top <= mid) {
+            next = item.id;
+            break;
           }
         }
       }
+      if (next !== lastActive) {
+        lastActive = next;
+        setActive(next);
+      }
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(compute);
+      }
+    };
+
+    compute();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);

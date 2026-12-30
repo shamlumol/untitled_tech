@@ -47,12 +47,14 @@ export default function VelocityMarquee() {
                     <img
                       src={`/clients/${client.file}-dark.png`}
                       alt={copy === 0 ? client.name : ""}
+                      decoding="async"
                       draggable="false"
                       className={`hidden dark:block ${client.size} w-auto object-contain opacity-90 hover:opacity-100 transition-opacity duration-200 select-none`}
                     />
                     <img
                       src={`/clients/${client.file}-light.png`}
                       alt={copy === 0 ? client.name : ""}
+                      decoding="async"
                       draggable="false"
                       className={`block dark:hidden ${client.size} w-auto object-contain opacity-90 hover:opacity-100 transition-opacity duration-200 select-none`}
                     />

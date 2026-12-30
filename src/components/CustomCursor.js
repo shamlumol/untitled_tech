@@ -62,13 +62,7 @@ export default function CustomCursor() {
     let tailAngle = -140;
     let tailLen = 36;
 
-    function updateAppearance() {
-      const show = visible && !onText;
-
-      arrow.style.opacity = show && !hovering ? "1" : "0";
-      badge.style.opacity = show && hovering ? "1" : "0";
-      starWrap.style.opacity = show && !hovering ? "1" : "0";
-
+    function applyTheme() {
       if (isDark) {
         arrowPath.setAttribute("fill", "#FFFFFF");
         arrowPath.setAttribute("stroke", "rgba(11, 11, 17, 0.72)");
@@ -103,6 +97,14 @@ export default function CustomCursor() {
         starTail.style.background =
           "linear-gradient(90deg, rgba(91,84,199,0.82) 0%, rgba(142,134,255,0.34) 38%, rgba(91,84,199,0) 100%)";
       }
+    }
+
+    function updateAppearance() {
+      const show = visible && !onText;
+
+      arrow.style.opacity = show && !hovering ? "1" : "0";
+      badge.style.opacity = show && hovering ? "1" : "0";
+      starWrap.style.opacity = show && !hovering ? "1" : "0";
 
       const pressScale = pressed ? 0.82 : 1;
       arrow.style.transform = `translate3d(${tx - 2}px, ${ty - 2}px, 0) scale(${
@@ -190,9 +192,11 @@ export default function CustomCursor() {
 
     function onThemeChanged(e) {
       isDark = Boolean(e.detail);
+      applyTheme();
       updateAppearance();
     }
 
+    applyTheme();
     updateAppearance();
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });

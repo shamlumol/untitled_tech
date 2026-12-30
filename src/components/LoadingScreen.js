@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { siteConfig } from "@/data/site";
 
@@ -9,7 +9,7 @@ let hasPlayedIntro = false;
 export default function LoadingScreen({ onLogoInFlightChange }) {
   // "idle" | "loading" | "opening" | "done"
   const [phase, setPhase] = useState("idle");
-  const [progress, setProgress] = useState(0);
+  const counterRef = useRef(null);
   const [coords, setCoords] = useState(null);
   const [isDark, setIsDark] = useState(true);
 
@@ -47,19 +47,22 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const duration = 1450;
-    const start = Date.now();
+    const duration = 650;
+    const start = performance.now();
     let openTimer;
     let doneTimer;
+    let rafId;
     let cancelled = false;
+    const taglineUpper = siteConfig.tagline.toUpperCase();
 
-    // Chill 20fps numeric counter (loading ring itself animates smoothly on GPU!)
-    const counterId = setInterval(() => {
+    // Zero React re-renders: update counter DOM node directly via rAF
+    const tick = () => {
       if (cancelled) return;
-      const pct = Math.min(100, Math.round(((Date.now() - start) / duration) * 100));
-      setProgress(pct);
+      const pct = Math.min(100, Math.round(((performance.now() - start) / duration) * 100));
+      if (counterRef.current) {
+        counterRef.current.textContent = `${String(pct).padStart(3, "0")} · ${taglineUpper}`;
+      }
       if (pct >= 100) {
-        clearInterval(counterId);
         hasPlayedIntro = true;
         openTimer = setTimeout(() => {
           if (cancelled) return;
@@ -72,22 +75,25 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
             document.body.style.overflow = prevOverflow;
             onLogoInFlightChange?.(false);
             setPhase("done");
-          }, 2350);
-        }, 140);
+          }, 1300);
+        }, 40);
+        return;
       }
-    }, 50);
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
 
     const failsafe = setTimeout(() => {
       if (cancelled) return;
-      clearInterval(counterId);
+      cancelAnimationFrame(rafId);
       document.body.style.overflow = prevOverflow;
       onLogoInFlightChange?.(false);
       setPhase("done");
-    }, 5400);
+    }, 2800);
 
     return () => {
       cancelled = true;
-      clearInterval(counterId);
+      cancelAnimationFrame(rafId);
       clearTimeout(openTimer);
       clearTimeout(doneTimer);
       clearTimeout(failsafe);
@@ -125,8 +131,8 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
               initial={{ scale: 0 }}
               animate={{ scale: isOpening ? 1 : 0 }}
               transition={{
-                duration: 1.9,
-                delay: isOpening ? 0.05 : 0,
+                duration: 1.1,
+                delay: isOpening ? 0.03 : 0,
                 ease: [0.65, 0, 0.35, 1],
               }}
               style={{ transformOrigin: "50px 50px" }}
@@ -154,8 +160,8 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
               : { scale: 0, opacity: 0 }
           }
           transition={{
-            duration: 1.9,
-            delay: isOpening ? 0.05 : 0,
+            duration: 1.1,
+            delay: isOpening ? 0.03 : 0,
             ease: [0.65, 0, 0.35, 1],
           }}
           style={{ transformOrigin: "50px 50px" }}
@@ -192,18 +198,19 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
           strokeLinecap="round"
           initial={{ pathLength: 0 }}
           animate={{ pathLength: 1 }}
-          transition={{ duration: 1.4, ease: [0.42, 0, 0.2, 1] }}
+          transition={{ duration: 0.65, ease: [0.42, 0, 0.2, 1] }}
         />
       </motion.svg>
 
       {/* Minimal tabular counter beneath ring */}
       <motion.p
+        ref={counterRef}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: isOpening ? 0 : 1, y: isOpening ? 8 : 0 }}
-        transition={{ duration: isOpening ? 0.2 : 0.35 }}
+        transition={{ duration: isOpening ? 0.18 : 0.25 }}
         className="fixed inset-x-0 top-1/2 translate-y-[165px] sm:translate-y-[218px] text-center text-[11px] font-medium tabular-nums tracking-[0.28em] text-white/50 pointer-events-none"
       >
-        {String(progress).padStart(3, "0")} · {siteConfig.tagline.toUpperCase()}
+        000 · {siteConfig.tagline.toUpperCase()}
       </motion.p>
 
       {/* Giant official logo: white on obsidian iris → glides smoothly & slowly into Navbar */}
@@ -227,8 +234,8 @@ export default function LoadingScreen({ onLogoInFlightChange }) {
             : { x: coords.dx, y: coords.dy, scale: coords.startScale }
         }
         transition={{
-          duration: 2.0,
-          delay: isOpening ? 0.22 : 0,
+          duration: 1.15,
+          delay: isOpening ? 0.08 : 0,
           ease: [0.42, 0, 0.2, 1],
         }}
         className="flex items-center justify-start pointer-events-none will-change-transform"

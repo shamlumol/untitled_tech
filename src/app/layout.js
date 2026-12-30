@@ -11,7 +11,6 @@ import ClickSpark from "@/components/ClickSpark";
 import ShortcutModal from "@/components/ShortcutModal";
 import CustomCursor from "@/components/CustomCursor";
 import ConfettiHost from "@/components/ConfettiHost";
-import FarewellOverlay from "@/components/FarewellOverlay";
 
 export const metadata = {
   title: `${siteConfig.name} — ${siteConfig.tagline}`,
@@ -30,6 +29,7 @@ export default function RootLayout({ children }) {
             __html: `try{if(localStorage.getItem("uts_theme")==="light"){document.documentElement.classList.remove("dark")}}catch(e){}`,
           }}
         />
+        <link rel="preload" as="image" href="/logo-full-white.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -52,7 +52,6 @@ export default function RootLayout({ children }) {
           <ClickSpark />
           <CustomCursor />
           <ConfettiHost />
-          <FarewellOverlay />
           <ToastHost />
           {children}
         </MotionProvider>

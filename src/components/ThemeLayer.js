@@ -53,8 +53,9 @@ export default function ThemeLayer() {
     <div
       aria-hidden="true"
       className="fixed inset-0 -z-[5] pointer-events-none overflow-hidden"
+      style={{ contain: "strict", transform: "translateZ(0)" }}
     >
-      <NightStarfield density={180} meteorFrequency="sky" />
+      <NightStarfield density={150} meteorFrequency="sky" />
     </div>
   );
 }

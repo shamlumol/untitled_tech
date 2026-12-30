@@ -15,8 +15,11 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
   useEffect(() => {
     let lastScrolled = false;
     let lastDark = true;
+    let rafPending = false;
+    let darkEls = Array.from(document.querySelectorAll('[data-nav-theme="dark"]'));
 
     const check = () => {
+      rafPending = false;
       const nextScrolled = window.scrollY > 24;
       if (nextScrolled !== lastScrolled) {
         lastScrolled = nextScrolled;
@@ -28,7 +31,6 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
       let hittingDark = isGlobalDark;
       if (!hittingDark) {
         const probeY = 50;
-        const darkEls = document.querySelectorAll('[data-nav-theme="dark"]');
         for (const el of darkEls) {
           const r = el.getBoundingClientRect();
           if (r.top <= probeY && r.bottom >= probeY) {
@@ -43,13 +45,25 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
       }
     };
 
+    const scheduleCheck = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(check);
+      }
+    };
+
+    const onResize = () => {
+      darkEls = Array.from(document.querySelectorAll('[data-nav-theme="dark"]'));
+      scheduleCheck();
+    };
+
     check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check, { passive: true });
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("uts:theme-changed", check);
     return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("uts:theme-changed", check);
     };
   }, []);
@@ -100,7 +114,7 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
   ];
 
   const barClass = onDark
-    ? "bg-[#0F0F17]/78 backdrop-blur-lg border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_38px_-18px_rgba(0,0,0,0.55)]"
+    ? "bg-[#0F0F17]/78 backdrop-blur-md border border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_16px_38px_-18px_rgba(0,0,0,0.55)]"
     : scrolled
     ? "glass-nav-scrolled"
     : "glass-nav";
@@ -109,7 +123,7 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
     <>
       <header className="fixed top-0 left-0 right-0 z-40 w-full px-3 sm:px-6 lg:px-8 pt-2.5 sm:pt-3">
         <div
-          className={`mx-auto w-full max-w-[1520px] rounded-2xl px-4 sm:px-6 h-[64px] sm:h-[76px] flex items-center justify-between gap-4 transition-all duration-300 ${barClass}`}
+          className={`mx-auto w-full max-w-[1520px] rounded-2xl px-4 sm:px-6 h-[64px] sm:h-[76px] flex items-center justify-between gap-4 transition-colors duration-300 ${barClass}`}
         >
           {/* LEFT — Cross-fading dark/white official logo */}
           <Link
@@ -218,7 +232,7 @@ export default function Navbar({ isDetailPage = false, hideLogo = false }) {
               transition={{ duration: 0.25 }}
               className={`md:hidden mt-2 overflow-hidden rounded-2xl border ${
                 onDark
-                  ? "bg-[#0F0F17]/92 backdrop-blur-lg border-white/[0.16]"
+                  ? "bg-[#0F0F17]/92 backdrop-blur-md border-white/[0.16]"
                   : "glass-nav-scrolled"
               }`}
             >

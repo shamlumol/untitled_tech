@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ExternalLink,
   Image as ImageIcon,
   Link2,
   Maximize2,
@@ -23,6 +24,7 @@ export default function ProductDetailContent({ product }) {
   const [openFaq, setOpenFaq] = useState(0);
   const [shotIdx, setShotIdx] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxMedia, setLightboxMedia] = useState(null);
   const currentIndex = products.findIndex((p) => p.slug === product.slug);
   const num = `0${currentIndex + 1}`;
   const prevProduct =
@@ -154,6 +156,18 @@ export default function ProductDetailContent({ product }) {
 
   const shots = product.example?.screenshots || [];
   const activeShot = shots[shotIdx] || shots[0];
+  const hasPosterShowcase = Boolean(product.example?.poster);
+  const activeLightbox = lightboxMedia || activeShot;
+
+  const openLightbox = (media) => {
+    setLightboxMedia(media || null);
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => {
+    setLightboxOpen(false);
+    setLightboxMedia(null);
+  };
 
   const exampleSection = product.example && (
     <section
@@ -161,7 +175,143 @@ export default function ProductDetailContent({ product }) {
       className="border-b border-ink/[0.08] py-16 sm:py-24 scroll-mt-16"
     >
       <div className="mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-12">
-        {shots.length > 0 ? (
+        {hasPosterShowcase ? (
+          <div className="space-y-14 sm:space-y-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              {/* Sample daily rate poster */}
+              <div className="lg:col-span-5 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => openLightbox(product.example.poster)}
+                  className="group glass-plane relative rounded-[1.75rem] p-2.5 sm:p-3 overflow-hidden max-w-[340px] w-full cursor-zoom-in text-left"
+                >
+                  <div className="relative overflow-hidden rounded-[1.25rem] bg-[#1a050b]">
+                    <img
+                      src={product.example.poster.src}
+                      alt={product.example.poster.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      className="w-full h-auto object-cover select-none transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                    <span className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white border border-white/25 backdrop-blur-sm opacity-90 group-hover:opacity-100 transition-opacity">
+                      <Maximize2 className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  {product.example.poster.caption && (
+                    <p className="mt-2.5 px-1.5 text-center text-[12px] text-ink-muted">
+                      {product.example.poster.caption}
+                    </p>
+                  )}
+                </button>
+              </div>
+
+              {/* Brand banner, app icon & summary */}
+              <div className="lg:col-span-7 space-y-6">
+                <div className="space-y-3 max-w-xl">
+                  <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                    {product.example.eyebrow}
+                  </p>
+                  {product.example.title && (
+                    <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.032em] leading-[1.06] text-ink">
+                      {product.example.title}
+                    </h2>
+                  )}
+                  {product.example.text && (
+                    <p className="text-[15.5px] leading-[1.72] text-ink-secondary">
+                      {product.example.text}
+                    </p>
+                  )}
+                </div>
+
+                {product.example.banner && (
+                  <div className="glass-plane rounded-[1.5rem] p-2 overflow-hidden">
+                    <img
+                      src={product.example.banner.src}
+                      alt={product.example.banner.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      className="w-full h-auto rounded-[1.1rem] object-cover select-none"
+                    />
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  {product.appIcon && (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={product.appIcon}
+                        alt={`${product.name} app icon`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-12 w-12 rounded-2xl border border-ink/[0.1] shadow-sm select-none"
+                      />
+                      <div>
+                        <p className="text-[13.5px] font-semibold text-ink">
+                          {product.name} App
+                        </p>
+                        <p className="text-[12px] text-ink-muted">
+                          Mobile-first · Built for shop owners
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {product.websiteUrl && (
+                    <a
+                      href={product.websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="sm:ml-auto inline-flex items-center gap-2 rounded-full border border-ink/[0.16] bg-white/35 px-5 py-2.5 text-[13px] font-medium text-ink hover:bg-white/60 transition-colors"
+                    >
+                      <span>Visit {product.websiteLabel || product.websiteUrl}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Shopcast mascots strip */}
+            {product.example.mascots?.length > 0 && (
+              <div className="space-y-6 pt-4 border-t border-ink/[0.08]">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                    Shopcast Mascots
+                  </p>
+                  <p className="text-[13px] text-ink-secondary">
+                    Familiar faces across rate announcements, offers &amp; festival cards.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                  {product.example.mascots.map((m) => (
+                    <button
+                      key={m.name}
+                      type="button"
+                      onClick={() => openLightbox({ src: m.src, alt: `${product.name} mascot — ${m.name}` })}
+                      className="group glass-plane rounded-2xl p-2 overflow-hidden text-left cursor-zoom-in"
+                    >
+                      <div className="aspect-[3/4] w-full overflow-hidden rounded-xl bg-black/10">
+                        <img
+                          src={m.src}
+                          alt={`${product.name} mascot — ${m.name}`}
+                          loading="lazy"
+                          decoding="async"
+                          draggable="false"
+                          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03] select-none"
+                        />
+                      </div>
+                      <p className="mt-2.5 px-1 pb-0.5 text-[13.5px] font-medium text-ink">
+                        {m.name}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : shots.length > 0 ? (
           <div className="space-y-8">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
               <div className="space-y-3 max-w-2xl">
@@ -199,7 +349,7 @@ export default function ProductDetailContent({ product }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLightboxOpen(true)}
+                  onClick={() => openLightbox(activeShot)}
                   aria-label="Expand screenshot"
                   className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white/35 px-4 text-[12.5px] font-medium text-ink hover:bg-white/60 transition-colors"
                 >
@@ -234,7 +384,7 @@ export default function ProductDetailContent({ product }) {
             <div className="glass-plane rounded-[1.5rem] sm:rounded-[2rem] p-2 sm:p-3 overflow-hidden">
               <button
                 type="button"
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => openLightbox(activeShot)}
                 className="relative block w-full overflow-hidden rounded-[1.1rem] sm:rounded-[1.45rem] bg-[#0B0F19] aspect-[1600/825] text-left cursor-zoom-in"
               >
                 <AnimatePresence mode="wait">
@@ -311,17 +461,17 @@ export default function ProductDetailContent({ product }) {
 
       {/* Fullscreen lightbox */}
       <AnimatePresence>
-        {lightboxOpen && activeShot && (
+        {lightboxOpen && activeLightbox && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            onClick={() => setLightboxOpen(false)}
+            onClick={closeLightbox}
             className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
           >
             <button
               type="button"
-              onClick={() => setLightboxOpen(false)}
+              onClick={closeLightbox}
               aria-label="Close fullscreen preview"
               className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 transition-colors"
             >
@@ -331,8 +481,8 @@ export default function ProductDetailContent({ product }) {
               initial={{ scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.96, opacity: 0 }}
-              src={activeShot.src}
-              alt={activeShot.alt}
+              src={activeLightbox.src}
+              alt={activeLightbox.alt}
               onClick={(e) => e.stopPropagation()}
               className="max-h-[88vh] max-w-[96vw] rounded-xl shadow-2xl object-contain"
             />
@@ -393,6 +543,22 @@ export default function ProductDetailContent({ product }) {
             </span>
 
             <div className="lg:col-span-7 relative">
+              {product.brandLogo && (
+                <div className="mb-5">
+                  <img
+                    src={product.brandLogo.dark}
+                    alt={product.brandLogo.alt}
+                    draggable="false"
+                    className="hidden dark:block h-10 sm:h-12 w-auto object-contain select-none"
+                  />
+                  <img
+                    src={product.brandLogo.light}
+                    alt={product.brandLogo.alt}
+                    draggable="false"
+                    className="block dark:hidden h-10 sm:h-12 w-auto object-contain select-none"
+                  />
+                </div>
+              )}
               <div className="inline-flex items-center gap-2.5 text-[11.5px] sm:text-[12px] font-medium uppercase tracking-[0.16em] text-ink-muted">
                 <ProductIcon
                   name={product.icon}
@@ -460,6 +626,17 @@ export default function ProductDetailContent({ product }) {
                     </>
                   )}
                 </button>
+                {product.websiteUrl && (
+                  <a
+                    href={product.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white/30 px-4 py-2.5 text-[12.5px] font-medium text-ink hover:bg-white/60 transition-colors"
+                  >
+                    <span>{product.websiteLabel || product.websiteUrl}</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -513,6 +690,27 @@ export default function ProductDetailContent({ product }) {
           )}
         </div>
       </section>
+
+      {/* About band (Shopcast) */}
+      {product.about && (
+        <section className="border-b border-ink/[0.08] py-16 sm:py-24">
+          <div className="mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+            <div className="lg:col-span-4 space-y-3">
+              <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                {product.about.eyebrow}
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.08] text-ink">
+                {product.about.heading}
+              </h2>
+            </div>
+            <div className="lg:col-span-8">
+              <p className="text-[16px] sm:text-[17.5px] leading-[1.78] text-ink-secondary max-w-3xl">
+                {product.about.paragraph}
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* "The problem" (CRM) */}
       {product.problem && (
@@ -678,6 +876,17 @@ export default function ProductDetailContent({ product }) {
                     <span>{product.closing.primaryCta.label}</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </Link>
+                )}
+                {product.closing.websiteCta && (
+                  <a
+                    href={product.closing.websiteCta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-ink/[0.16] bg-white/40 px-6 py-3.5 text-[14px] font-medium text-ink hover:bg-white/65 transition-colors"
+                  >
+                    <span>{product.closing.websiteCta.label}</span>
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
                 )}
                 {product.closing.whatsappCta && (
                   <a

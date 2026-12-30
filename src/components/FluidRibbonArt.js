@@ -12,12 +12,14 @@ export default function FluidRibbonArt() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let rafId;
+    let rafId = null;
     let width = 0;
     let height = 0;
+    let rect = { left: 0, top: 0, width: 1, height: 1 };
     let dpr = 1;
     let t = 0;
     let inView = true;
+    let pageVisible = !document.hidden;
     let isDark = document.documentElement.classList.contains("dark");
     const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
 
@@ -25,8 +27,12 @@ export default function FluidRibbonArt() {
       isDark = Boolean(e.detail);
     }
 
+    function updateRect() {
+      rect = canvas.getBoundingClientRect();
+    }
+
     function resize() {
-      const rect = canvas.getBoundingClientRect();
+      updateRect();
       dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       width = rect.width;
       height = rect.height;
@@ -36,13 +42,13 @@ export default function FluidRibbonArt() {
     }
 
     function onPointerMove(e) {
-      const rect = canvas.getBoundingClientRect();
       pointer.tx = (e.clientX - rect.left) / Math.max(1, rect.width);
       pointer.ty = (e.clientY - rect.top) / Math.max(1, rect.height);
     }
 
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", resize, { passive: true });
+    window.addEventListener("scroll", updateRect, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("uts:theme-changed", onThemeChanged);
 
@@ -119,7 +125,7 @@ export default function FluidRibbonArt() {
     ];
 
     function drawRibbon(r) {
-      const steps = 42;
+      const steps = width < 640 ? 22 : 36;
       const topPts = [];
       const botPts = [];
 
@@ -182,14 +188,33 @@ export default function FluidRibbonArt() {
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    function startLoop() {
+      if (inView && pageVisible && rafId === null) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function onVisibility() {
+      pageVisible = !document.hidden;
+      if (pageVisible) {
+        startLoop();
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
     const io = new IntersectionObserver(
       (entries) => {
         const visible = entries[0]?.isIntersecting ?? true;
-        if (visible && !inView) {
-          inView = true;
-          frame();
-        } else {
-          inView = visible;
+        inView = visible;
+        if (visible) {
+          updateRect();
+          startLoop();
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
         }
       },
       { threshold: 0 }
@@ -197,7 +222,8 @@ export default function FluidRibbonArt() {
     io.observe(canvas);
 
     function frame() {
-      if (!inView) return;
+      rafId = null;
+      if (!inView || !pageVisible) return;
       pointer.x += (pointer.tx - pointer.x) * 0.012;
       pointer.y += (pointer.ty - pointer.y) * 0.012;
       ctx.clearRect(0, 0, width, height);
@@ -211,15 +237,17 @@ export default function FluidRibbonArt() {
       }
     }
 
-    frame();
+    startLoop();
 
     return () => {
       inView = false;
-      cancelAnimationFrame(rafId);
+      if (rafId !== null) cancelAnimationFrame(rafId);
       io.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", updateRect);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("uts:theme-changed", onThemeChanged);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -227,7 +255,7 @@ export default function FluidRibbonArt() {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
     />
   );
 }
