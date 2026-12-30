@@ -6,7 +6,6 @@ import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion"
 import { ArrowDown, Plus } from "lucide-react";
 import FluidRibbonArt from "./FluidRibbonArt";
 import MagneticButton from "./MagneticButton";
-import AnimatedCounter from "./AnimatedCounter";
 import GlassTilt from "./GlassTilt";
 import ScrambleText from "./ScrambleText";
 
@@ -61,8 +60,7 @@ export default function Hero() {
           className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10.5px] sm:text-[11.5px] font-medium uppercase tracking-[0.18em] sm:tracking-[0.22em] text-ink-muted"
         >
           <span>Independent Software Studio</span>
-          <span className="hidden sm:inline">Design · Engineering · Systems</span>
-          <span className="tabular-nums">Est. 2022 — ’26</span>
+          <span>Design · Engineering · Systems</span>
         </motion.div>
 
         {/* Tightly locked stepped magazine typography + interactive liquid-glass Philosophy panel */}
@@ -213,12 +211,12 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Bottom datum with animated drawing top hairline & count-up metrics */}
+        {/* Bottom datum with animated drawing top hairline & navigation */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.38 }}
-          className="relative pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6"
+          className="relative pt-6 flex items-center justify-between gap-6"
         >
           <motion.span
             aria-hidden="true"
@@ -227,36 +225,7 @@ export default function Hero() {
             transition={{ duration: 0.9, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="origin-left absolute top-0 left-0 right-0 h-px bg-ink/[0.14]"
           />
-          <div className="grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:items-center sm:gap-12">
-            <div>
-              <p className="text-lg sm:text-2xl font-medium tracking-[-0.025em] text-ink tabular-nums">
-                <AnimatedCounter value="4,200+" />
-              </p>
-              <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em] text-ink-muted">
-                Active teams
-              </p>
-            </div>
-            <div className="h-7 w-px bg-ink/[0.12] hidden sm:block" />
-            <div>
-              <p className="text-lg sm:text-2xl font-medium tracking-[-0.025em] text-ink tabular-nums">
-                <AnimatedCounter value="99.98%" />
-              </p>
-              <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em] text-ink-muted">
-                Uptime
-              </p>
-            </div>
-            <div className="h-7 w-px bg-ink/[0.12] hidden sm:block" />
-            <div>
-              <p className="text-lg sm:text-2xl font-medium tracking-[-0.025em] text-ink tabular-nums">
-                24/7
-              </p>
-              <p className="text-[10.5px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.14em] text-ink-muted">
-                Human support
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between md:justify-end gap-5 sm:gap-7 shrink-0">
+          <div className="flex items-center gap-6 sm:gap-8">
             <Link
               href="#story"
               className="text-[12.5px] font-medium uppercase tracking-[0.16em] text-ink-muted hover:text-ink transition-colors"
@@ -269,16 +238,17 @@ export default function Hero() {
             >
               Contact
             </Link>
-            <MagneticButton strength={0.28}>
-              <Link
-                href="#products"
-                className="btn-sheen group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-ink/86"
-              >
-                <span>Explore</span>
-                <ArrowDown className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-              </Link>
-            </MagneticButton>
           </div>
+
+          <MagneticButton strength={0.28}>
+            <Link
+              href="#products"
+              className="btn-sheen group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-[13px] font-medium text-white transition-colors hover:bg-ink/86"
+            >
+              <span>Explore</span>
+              <ArrowDown className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
+            </Link>
+          </MagneticButton>
         </motion.div>
       </div>
     </section>

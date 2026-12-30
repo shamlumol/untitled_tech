@@ -23,17 +23,11 @@ export const siteConfig = {
       "We built Untitled Tech Solution after seeing thoughtful brands forced to stitch together five noisy tools just to serve one customer across a store counter, a live launch, and a follow-up note.",
       "Our goal was simple: design one cohesive platform where Shopcast, CRM, and POS share a single source of truth — wrapped in an interface that respects your focus.",
     ],
-    stats: [
-      { value: "4,200+", label: "Active teams" },
-      { value: "99.98%", label: "Platform uptime" },
-      { value: "1.8s", label: "Median checkout" },
-      { value: "24/7", label: "Dedicated support" },
-    ],
     milestones: [
-      { year: "2022", title: "POS Foundation", note: "Launched our offline-ready point of sale engine." },
-      { year: "2023", title: "Unified CRM", note: "Introduced shared customer timelines and loyalty." },
-      { year: "2024", title: "Shopcast Live", note: "Brought real-time live selling directly into inventory." },
-      { year: "2026", title: "Unified Suite 3.0", note: "One minimal workspace across every channel." },
+      { step: "01", title: "POS Foundation", note: "Offline-ready point of sale engine built for speed." },
+      { step: "02", title: "Unified CRM", note: "Shared customer timelines, renewals, and follow-ups." },
+      { step: "03", title: "Shopcast Live", note: "Automated gold & silver rate posters and videos." },
+      { step: "04", title: "Unified Suite", note: "One minimal workspace across every channel." },
     ],
   },
   social: [

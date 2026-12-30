@@ -53,7 +53,7 @@ const SECTORS = [
       "Track inventory transfers, regional sales velocity, and cross-store loyalty effortlessly from one quiet workspace.",
     accent: "#3B6FA8",
     metrics: [
-      { value: "99.98%", label: "Platform uptime" },
+      { value: "Unified", label: "Branch reporting" },
       { value: "Live", label: "Cross-store sync" },
       { value: "1-click", label: "Executive exports" },
     ],

@@ -10,6 +10,17 @@ import GlassTilt from "./GlassTilt";
 import { showToast } from "./ToastHost";
 import { triggerConfetti } from "./ConfettiHost";
 
+const SERVICE_SUBJECTS = [
+  { slug: "website", name: "Website" },
+  { slug: "web-app", name: "Web App" },
+  { slug: "mobile-app", name: "Mobile App" },
+];
+
+const SUBJECT_OPTIONS = [
+  ...products.map((p) => ({ slug: p.slug, name: p.name })),
+  ...SERVICE_SUBJECTS,
+];
+
 export default function ContactSection({ defaultProduct = "crm" }) {
   const [form, setForm] = useState({
     name: "",
@@ -56,7 +67,7 @@ export default function ContactSection({ defaultProduct = "crm" }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    const chosen = products.find((p) => p.slug === form.product);
+    const chosen = SUBJECT_OPTIONS.find((p) => p.slug === form.product);
     const productLabel = chosen ? chosen.name : form.product;
     const text = [
       `Hi Untitled Tech Solutions,`,
@@ -321,7 +332,7 @@ export default function ContactSection({ defaultProduct = "crm" }) {
                         Subject
                       </span>
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 sm:gap-6 border-b border-ink/[0.12]">
-                        {products.map((p) => {
+                        {SUBJECT_OPTIONS.map((p) => {
                           const active = form.product === p.slug;
                           return (
                             <button

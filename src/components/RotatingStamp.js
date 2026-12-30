@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 export default function RotatingStamp({
-  label = "UNTITLED TECH SOLUTION • EST. 2022 • ",
+  label = "UNTITLED TECH SOLUTIONS • STUDIO • ",
   className = "",
 }) {
   return (

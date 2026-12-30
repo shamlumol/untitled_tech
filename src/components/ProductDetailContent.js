@@ -9,8 +9,10 @@ import {
   Check,
   Image as ImageIcon,
   Link2,
+  Maximize2,
   MessageCircle,
   Plus,
+  X,
 } from "lucide-react";
 import { products } from "@/data/products";
 import ProductIcon from "./IconBadge";
@@ -19,6 +21,8 @@ import { showToast } from "./ToastHost";
 export default function ProductDetailContent({ product }) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [shotIdx, setShotIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const currentIndex = products.findIndex((p) => p.slug === product.slug);
   const num = `0${currentIndex + 1}`;
   const prevProduct =
@@ -148,56 +152,193 @@ export default function ProductDetailContent({ product }) {
     </section>
   );
 
+  const shots = product.example?.screenshots || [];
+  const activeShot = shots[shotIdx] || shots[0];
+
   const exampleSection = product.example && (
     <section
       id="example"
       className="border-b border-ink/[0.08] py-16 sm:py-24 scroll-mt-16"
     >
       <div className="mx-auto w-full max-w-[1520px] px-5 sm:px-8 lg:px-12">
-        <div
-          className={`grid grid-cols-1 gap-10 lg:gap-14 items-center ${
-            product.example.title || product.example.text ? "lg:grid-cols-12" : ""
-          }`}
-        >
-          {(product.example.title || product.example.text) && (
-            <div className="lg:col-span-5 space-y-4">
-              <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
-                {product.example.eyebrow}
-              </p>
-              {product.example.title && (
-                <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.032em] leading-[1.06] text-ink">
-                  {product.example.title}
-                </h2>
-              )}
-              {product.example.text && (
-                <p className="text-[15.5px] leading-[1.7] text-ink-secondary max-w-md">
-                  {product.example.text}
+        {shots.length > 0 ? (
+          <div className="space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-3 max-w-2xl">
+                <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                  {product.example.eyebrow}
                 </p>
-              )}
-            </div>
-          )}
+                {product.example.title && (
+                  <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.032em] leading-[1.06] text-ink">
+                    {product.example.title}
+                  </h2>
+                )}
+                {product.example.text && (
+                  <p className="text-[15.5px] leading-[1.7] text-ink-secondary">
+                    {product.example.text}
+                  </p>
+                )}
+              </div>
 
-          <div
-            className={
-              product.example.title || product.example.text
-                ? "lg:col-span-7"
-                : "w-full max-w-4xl mx-auto"
-            }
-          >
-            <div className="glass-plane relative rounded-[1.75rem] sm:rounded-[2rem] aspect-[16/10] flex flex-col items-center justify-center p-8 text-center border border-dashed border-ink/[0.16]">
-              <span
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/[0.1] bg-white/40"
-                style={{ color: product.theme.accent }}
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShotIdx((i) => (i - 1 + shots.length) % shots.length)}
+                  aria-label="Previous screenshot"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.14] bg-white/35 text-ink hover:bg-white/60 transition-colors"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShotIdx((i) => (i + 1) % shots.length)}
+                  aria-label="Next screenshot"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-ink/[0.14] bg-white/35 text-ink hover:bg-white/60 transition-colors"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  aria-label="Expand screenshot"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-ink/[0.14] bg-white/35 px-4 text-[12.5px] font-medium text-ink hover:bg-white/60 transition-colors"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Expand</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Screen selector tabs */}
+            <div className="flex overflow-x-auto no-scrollbar gap-2 pb-1">
+              {shots.map((s, idx) => {
+                const active = idx === shotIdx;
+                return (
+                  <button
+                    key={s.src}
+                    type="button"
+                    onClick={() => setShotIdx(idx)}
+                    className={`shrink-0 rounded-full px-4 py-2 text-[13px] font-medium border transition-all ${
+                      active
+                        ? "bg-ink text-white border-ink"
+                        : "border-ink/[0.12] bg-white/25 text-ink-secondary hover:text-ink hover:border-ink/30"
+                    }`}
+                  >
+                    0{idx + 1} · {s.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Real screenshot showcase frame */}
+            <div className="glass-plane rounded-[1.5rem] sm:rounded-[2rem] p-2 sm:p-3 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="relative block w-full overflow-hidden rounded-[1.1rem] sm:rounded-[1.45rem] bg-[#0B0F19] aspect-[1600/825] text-left cursor-zoom-in"
               >
-                <ImageIcon className="w-5 h-5" />
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={activeShot.src}
+                    src={activeShot.src}
+                    alt={activeShot.alt}
+                    draggable="false"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="h-full w-full object-contain select-none"
+                  />
+                </AnimatePresence>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 text-[12px] text-ink-muted">
+              <span>
+                Screen 0{shotIdx + 1} / 0{shots.length} — {activeShot.label}
               </span>
-              <p className="mt-4 text-[14.5px] font-medium text-ink">
-                [{product.example.placeholder}]
-              </p>
+              {product.example.privacyNote && (
+                <span>{product.example.privacyNote}</span>
+              )}
             </div>
           </div>
-        </div>
+        ) : (
+          <div
+            className={`grid grid-cols-1 gap-10 lg:gap-14 items-center ${
+              product.example.title || product.example.text ? "lg:grid-cols-12" : ""
+            }`}
+          >
+            {(product.example.title || product.example.text) && (
+              <div className="lg:col-span-5 space-y-4">
+                <p className="text-[11.5px] font-medium uppercase tracking-[0.18em] text-ink-muted">
+                  {product.example.eyebrow}
+                </p>
+                {product.example.title && (
+                  <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.032em] leading-[1.06] text-ink">
+                    {product.example.title}
+                  </h2>
+                )}
+                {product.example.text && (
+                  <p className="text-[15.5px] leading-[1.7] text-ink-secondary max-w-md">
+                    {product.example.text}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div
+              className={
+                product.example.title || product.example.text
+                  ? "lg:col-span-7"
+                  : "w-full max-w-4xl mx-auto"
+              }
+            >
+              <div className="glass-plane relative rounded-[1.75rem] sm:rounded-[2rem] aspect-[16/10] flex flex-col items-center justify-center p-8 text-center border border-dashed border-ink/[0.16]">
+                <span
+                  className="flex h-12 w-12 items-center justify-center rounded-2xl border border-ink/[0.1] bg-white/40"
+                  style={{ color: product.theme.accent }}
+                >
+                  <ImageIcon className="w-5 h-5" />
+                </span>
+                <p className="mt-4 text-[14.5px] font-medium text-ink">
+                  [{product.example.placeholder}]
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* Fullscreen lightbox */}
+      <AnimatePresence>
+        {lightboxOpen && activeShot && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxOpen(false)}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close fullscreen preview"
+              className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <motion.img
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              src={activeShot.src}
+              alt={activeShot.alt}
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[88vh] max-w-[96vw] rounded-xl shadow-2xl object-contain"
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 

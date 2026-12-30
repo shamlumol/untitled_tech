@@ -206,7 +206,14 @@ export const products = [
       eyebrow: "Real example",
       title: "BeSafe Insurance & PUC",
       text: "Customers, vehicles, insurance, PUC renewals and follow-ups, all in one system we built for them.",
-      placeholder: "Screenshot with customer details blurred",
+      privacyNote: "Client names, phone numbers & vehicle numbers are permanently hidden.",
+      screenshots: [
+        { label: "Dashboard", src: "/crm/dashboard.jpg", alt: "BeSafe CRM Dashboard & Renewal Overview (client data hidden)" },
+        { label: "Vehicles", src: "/crm/vehicles.jpg", alt: "BeSafe CRM Vehicle Registry (client data hidden)" },
+        { label: "PUC Management", src: "/crm/puc.jpg", alt: "BeSafe CRM PUC Certificate Management (client data hidden)" },
+        { label: "Insurance", src: "/crm/insurance.jpg", alt: "BeSafe CRM Vehicle Insurance Management (client data hidden)" },
+        { label: "Follow-ups", src: "/crm/followups.jpg", alt: "BeSafe CRM Customer Follow-up Log (client data hidden)" },
+      ],
     },
     stepsHeading: "How it works",
     steps: [
